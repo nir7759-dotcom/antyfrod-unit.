@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ANTYFROD UNIT — Анкета</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #F7F9FC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --success: #10B981;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 12px 8px 4px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      padding: 0 4px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 33.33%;
+      transition: width 0.3s ease;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .step {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .label-optional {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Choice cards */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-card {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .choice-card:hover {
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #1E3A8A;
+      font-weight: 600;
+    }
+
+    .choice-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      flex-shrink: 0;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card.selected .choice-radio {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .choice-card.selected .choice-radio::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Segmented / Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #1E3A8A;
+      font-weight: 600;
+    }
+
+    /* Inputs */
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .hint-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.4;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: var(--danger);
+      display: none;
+      margin-top: -2px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: var(--text);
+      flex: 0.55;
+    }
+
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    /* Confirmation screen */
+    .confirm-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .confirm-screen.active {
+      display: flex;
+    }
+
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .confirm-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .confirm-text {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 340px;
+    }
+
+    .summary-card {
+      width: 100%;
+      text-align: left;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-key {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-val {
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .status-error {
+      background: #FEF2F2;
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      width: 100%;
+      text-align: left;
+      display: none;
+    }
+
+    .status-error.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        ANTYFROD UNIT
+      </div>
+      <div class="subtitle">Разбор ограничений по 115-ФЗ и 161-ФЗ</div>
+      <div class="status-line">
+        <span class="status-dot"></span>
+        Обычно отвечаем в течение 15–30 минут
+      </div>
+    </header>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="stepLabel">Шаг 1 из 3</span>
+        <span id="stepTitleMeta">Тип ситуации</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <main class="card">
+      <!-- STEP 1 -->
+      <section class="step active" id="step1">
+        <div class="step-title">Тип ситуации</div>
+
+        <div class="field">
+          <label class="label">С каким ограничением столкнулись?</label>
+          <div class="choice-list" id="issueTypeList">
+            <button type="button" class="choice-card" data-value="115-ФЗ (блокировка счёта / запрос документов)">
+              <span>115-ФЗ (блокировка счёта / запрос документов)</span>
+              <span class="choice-radio"></span>
+            </button>
+            <button type="button" class="choice-card" data-value="161-ФЗ (база ЦБ / ограничение переводов)">
+              <span>161-ФЗ (база ЦБ / ограничение переводов)</span>
+              <span class="choice-radio"></span>
+            </button>
+            <button type="button" class="choice-card" data-value="Не знаю точно, нужна помощь">
+              <span>Не знаю точно, нужна помощь</span>
+              <span class="choice-radio"></span>
+            </button>
+          </div>
+          <div class="error-msg" id="errIssueType">Выберите один из вариантов</div>
+        </div>
+
+        <div class="field">
+          <label class="label">Ваш статус</label>
+          <div class="chips" id="statusChips">
+            <button type="button" class="chip" data-value="Физлицо">Физлицо</button>
+            <button type="button" class="chip" data-value="ИП">ИП</button>
+            <button type="button" class="chip" data-value="ООО">ООО</button>
+            <button type="button" class="chip" data-value="Самозанятый">Самозанятый</button>
+          </div>
+          <div class="error-msg" id="errStatus">Укажите ваш статус</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="bankInput">Какой банк?</label>
+          <input type="text" id="bankInput" placeholder="Например: Сбер, Т-Банк, Альфа-Банк..." />
+          <div class="error-msg" id="errBank">Напишите название банка</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" onclick="nextStep(1)">Далее</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" id="step2">
+        <div class="step-title">Детали</div>
+
+        <div class="field">
+          <label class="label">Что произошло? <span class="label-optional">(можно выбрать несколько)</span></label>
+          <div class="chips" id="eventChips">
+            <button type="button" class="chip" data-value="Отказ в проведении операции">Отказ в проведении операции</button>
+            <button type="button" class="chip" data-value="Запрос документов">Запрос документов</button>
+            <button type="button" class="chip" data-value="Временная блокировка карты/ЛК">Временная блокировка карты/ЛК</button>
+            <button type="button" class="chip" data-value="Попадание в базу ЦБ">Попадание в базу ЦБ</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="detailsInput">Подробности <span class="label-optional">(необязательно)</span></label>
+          <textarea id="detailsInput" placeholder="Опишите ситуацию в паре предложений..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="amountInput">Какая сумма на счёте под ограничением? <span class="label-optional">(необязательно)</span></label>
+          <input type="text" id="amountInput" placeholder="Например: 150 000 ₽" />
+        </div>
+
+        <div class="field">
+          <label class="label">Вы уже обращались в банк?</label>
+          <div class="chips" id="contactedChips">
+            <button type="button" class="chip" data-value="Да">Да</button>
+            <button type="button" class="chip" data-value="Нет">Нет</button>
+            <button type="button" class="chip" data-value="Жду ответа">Жду ответа</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="prevStep(2)">Назад</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(2)">Далее</button>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" id="step3">
+        <div class="step-title">Контакты</div>
+
+        <div class="field">
+          <label class="label" for="nameInput">Ваше имя</label>
+          <input type="text" id="nameInput" placeholder="Как к вам обращаться" />
+          <div class="error-msg" id="errName">Укажите ваше имя</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="contactInput">Telegram или телефон</label>
+          <input type="text" id="contactInput" placeholder="@username или +7..." />
+          <div class="error-msg" id="errContact">Укажите контакт для связи</div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="commentInput">Комментарий <span class="label-optional">(необязательно)</span></label>
+          <textarea id="commentInput" placeholder="Если есть что добавить..."></textarea>
+        </div>
+
+        <div class="hint-note">
+          Пароли, коды из СМС и полные номера карт не нужны.
+        </div>
+
+        <div class="status-error" id="submitError"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="prevStep(3)">Назад</button>
+          <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitForm()">Отправить заявку</button>
+        </div>
+      </section>
+
+      <!-- CONFIRMATION -->
+      <section class="confirm-screen" id="confirmScreen">
+        <div class="check-circle">✓</div>
+        <div class="confirm-title">Заявка отправлена!</div>
+        <div class="confirm-text">
+          Мы получили вашу анкету и скоро свяжемся с вами в Telegram для разбора.
+        </div>
+        <div class="summary-card" id="summaryCard"></div>
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="resetForm()">
+          Отправить ещё одну заявку
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Настройки Telegram-бота для автоматической отправки заявок
+    const TELEGRAM_CONFIG = {
+      botToken: "9048968772:AAEvfwtCGSkMkLa1gjfBXSpBxr4YbNrKjFA",
+      chatId: "6443605922"
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic() {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred("light");
+        }
+      } catch (e) {}
+    }
+
+    const state = {
+      issueType: "",
+      status: "",
+      bank: "",
+      events: [],
+      details: "",
+      amount: "",
+      contactedBank: "",
+      name: "",
+      contact: "",
+      comment: ""
+    };
+
+    // Автоподстановка данных из Telegram WebApp, если открыто внутри мессенджера
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const user = tg.initDataUnsafe.user;
+      if (user.first_name) {
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        document.getElementById("nameInput").value = fullName;
+      }
+      if (user.username) {
+        document.getElementById("contactInput").value = "@" + user.username;
+      }
+    }
+
+    // Single choice cards (Issue type)
+    document.querySelectorAll("#issueTypeList .choice-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic();
+        document.querySelectorAll("#issueTypeList .choice-card").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.issueType = btn.dataset.value;
+        document.getElementById("errIssueType").classList.remove("visible");
+      });
+    });
+
+    // Single choice chips (Status)
+    document.querySelectorAll("#statusChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic();
+        document.querySelectorAll("#statusChips .chip").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.status = btn.dataset.value;
+        document.getElementById("errStatus").classList.remove("visible");
+      });
+    });
+
+    // Multi choice chips (Events)
+    document.querySelectorAll("#eventChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic();
+        btn.classList.toggle("selected");
+        const val = btn.dataset.value;
+        if (state.events.includes(val)) {
+          state.events = state.events.filter(item => item !== val);
+        } else {
+          state.events.push(val);
+        }
+      });
+    });
+
+    // Single choice chips (Contacted bank)
+    document.querySelectorAll("#contactedChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        haptic();
+        document.querySelectorAll("#contactedChips .chip").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.contactedBank = btn.dataset.value;
+      });
+    });
+
+    const stepTitles = {
+      1: "Тип ситуации",
+      2: "Детали",
+      3: "Контакты"
+    };
+
+    function showStep(n) {
+      document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+      document.getElementById("step" + n).classList.add("active");
+      document.getElementById("confirmScreen").classList.remove("active");
+      document.getElementById("progressWrap").style.display = "block";
+      document.getElementById("stepLabel").textContent = "Шаг " + n + " из 3";
+      document.getElementById("stepTitleMeta").textContent = stepTitles[n];
+      document.getElementById("progressFill").style.width = (n * 33.33) + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function nextStep(current) {
+      haptic();
+      if (current === 1) {
+        state.bank = document.getElementById("bankInput").value.trim();
+        let valid = true;
+        if (!state.issueType) {
+          document.getElementById("errIssueType").classList.add("visible");
+          valid = false;
+        }
+        if (!state.status) {
+          document.getElementById("errStatus").classList.add("visible");
+          valid = false;
+        }
+        if (!state.bank) {
+          document.getElementById("errBank").classList.add("visible");
+          valid = false;
+        } else {
+          document.getElementById("errBank").classList.remove("visible");
+        }
+        if (!valid) return;
+        showStep(2);
+      } else if (current === 2) {
+        state.details = document.getElementById("detailsInput").value.trim();
+        state.amount = document.getElementById("amountInput").value.trim();
+        showStep(3);
+      }
+    }
+
+    function prevStep(current) {
+      haptic();
+      showStep(current - 1);
+    }
+
+    function buildMessage() {
+      const lines = [
+        "🆕 Новая заявка ANTYFROD UNIT",
+        "",
+        "Ситуация: " + state.issueType,
+        "Статус: " + state.status,
+        "Банк: " + state.bank
+      ];
+      if (state.events.length) {
+        lines.push("Что произошло: " + state.events.join(", "));
+      }
+      if (state.details) {
+        lines.push("Подробности: " + state.details);
+      }
+      if (state.amount) {
+        lines.push("Сумма под ограничением: " + state.amount);
+      }
+      if (state.contactedBank) {
+        lines.push("Обращались в банк: " + state.contactedBank);
+      }
+      lines.push("");
+      lines.push("Имя: " + state.name);
+      lines.push("Контакт: " + state.contact);
+      if (state.comment) {
+        lines.push("Комментарий: " + state.comment);
+      }
+      return lines.join("\n");
+    }
+
+    function renderSummary() {
+      const container = document.getElementById("summaryCard");
+      const rows = [
+        ["Ситуация", state.issueType],
+        ["Статус", state.status],
+        ["Банк", state.bank]
+      ];
+      if (state.events.length) rows.push(["Что произошло", state.events.join(", ")]);
+      if (state.details) rows.push(["Подробности", state.details]);
+      if (state.amount) rows.push(["Сумма под ограничением", state.amount]);
+      if (state.contactedBank) rows.push(["Обращались в банк", state.contactedBank]);
+      rows.push(["Имя", state.name]);
+      rows.push(["Контакт", state.contact]);
+      if (state.comment) rows.push(["Комментарий", state.comment]);
+
+      container.innerHTML = rows.map(([k, v]) => `
+        <div class="summary-row">
+          <span class="summary-key">${k}</span>
+          <span class="summary-val">${escapeHtml(v)}</span>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function submitForm() {
+      haptic();
+      state.name = document.getElementById("nameInput").value.trim();
+      state.contact = document.getElementById("contactInput").value.trim();
+      state.comment = document.getElementById("commentInput").value.trim();
+
+      let valid = true;
+      if (!state.name) {
+        document.getElementById("errName").classList.add("visible");
+        valid = false;
+      } else {
+        document.getElementById("errName").classList.remove("visible");
+      }
+      if (!state.contact) {
+        document.getElementById("errContact").classList.add("visible");
+        valid = false;
+      } else {
+        document.getElementById("errContact").classList.remove("visible");
+      }
+      if (!valid) return;
+
+      const btn = document.getElementById("submitBtn");
+      const errBox = document.getElementById("submitError");
+      errBox.classList.remove("visible");
+      btn.disabled = true;
+      btn.textContent = "Отправляем...";
+
+      const text = buildMessage();
+      let sent = false;
+
+      if (TELEGRAM_CONFIG.botToken && TELEGRAM_CONFIG.chatId) {
+        try {
+          const url = `https://api.telegram.org/bot${TELEGRAM_CONFIG.botToken}/sendMessage`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: TELEGRAM_CONFIG.chatId,
+              text: text
+            })
+          });
+          if (res.ok) {
+            sent = true;
+          }
+        } catch (e) {
+          // fallback below
+        }
+      }
+
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify(state));
+          sent = true;
+        } catch (e) {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Отправить заявку";
+
+      if (!sent) {
+        errBox.textContent = "Не удалось отправить заявку. Проверьте интернет-соединение и попробуйте ещё раз.";
+        errBox.classList.add("visible");
+        return;
+      }
+
+      renderSummary();
+      document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+      document.getElementById("progressWrap").style.display = "none";
+      document.getElementById("confirmScreen").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      haptic();
+      state.issueType = "";
+      state.status = "";
+      state.bank = "";
+      state.events = [];
+      state.details = "";
+      state.amount = "";
+      state.contactedBank = "";
+      state.name = "";
+      state.contact = "";
+      state.comment = "";
+
+      document.querySelectorAll(".choice-card, .chip").forEach(el => el.classList.remove("selected"));
+      document.getElementById("bankInput").value = "";
+      document.getElementById("detailsInput").value = "";
+      document.getElementById("amountInput").value = "";
+      document.getElementById("commentInput").value = "";
+
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const user = tg.initDataUnsafe.user;
+        document.getElementById("nameInput").value = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        document.getElementById("contactInput").value = user.username ? "@" + user.username : "";
+      } else {
+        document.getElementById("nameInput").value = "";
+        document.getElementById("contactInput").value = "";
+      }
+
+      showStep(1);
+    }
+  </script>
+</body>
+</html>
